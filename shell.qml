@@ -7,8 +7,10 @@ ShellRoot {
     id: root
     property string answer: "Copy a question or image, then press Super+K."
     property bool revealed: false
+    // Runtime text tone: light text for dark backgrounds, dark for light ones.
+    property bool darkText: false
     readonly property var settings: {
-        const defaults = { opacity: 0.18, color: "#ffffff", fontSize: 14,
+        const defaults = { opacity: 0.18, color: "#ffffff", darkColor: "#555555", darkOpacity: 0.14, fontSize: 14,
             xFraction: 0.25, widthFraction: 0.22, y: 2, height: 32,
             maxLines: 2, hideDelay: 60, initialDelay: 550 };
         try {
@@ -46,6 +48,11 @@ ShellRoot {
             hideTimer.restart();
         }
         function hide(): void { root.revealed = false; }
+        function tone(): void { root.darkText = !root.darkText; }
+        function setTone(mode: string): void {
+            if (mode === "dark") root.darkText = true;
+            else if (mode === "light") root.darkText = false;
+        }
     }
 
     Timer {
@@ -82,8 +89,8 @@ ShellRoot {
                 text: root.answer
                 wrapMode: Text.Wrap
                 textFormat: Text.PlainText
-                color: root.settings.color
-                opacity: root.settings.opacity
+                color: root.darkText ? root.settings.darkColor : root.settings.color
+                opacity: root.darkText ? root.settings.darkOpacity : root.settings.opacity
                 font.pixelSize: root.settings.fontSize
             }
         }

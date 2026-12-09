@@ -53,6 +53,11 @@ in
         default = "Mod+I";
         description = "Hold this shortcut to reveal the answer.";
       };
+      toneKey = mkOption {
+        type = types.nullOr types.str;
+        default = "Mod+U";
+        description = "Shortcut to toggle between light and dark text at runtime. Null disables it.";
+      };
     };
     appearance = {
       opacity = mkOption {
@@ -64,6 +69,16 @@ in
         type = types.str;
         default = "#ffffff";
         description = "QML text color.";
+      };
+      darkColor = mkOption {
+        type = types.str;
+        default = "#555555";
+        description = "QML text color used after switching to dark text, for light backgrounds.";
+      };
+      darkOpacity = mkOption {
+        type = fraction;
+        default = 0.14;
+        description = "Text opacity from 0 to 1 while dark text is active.";
       };
       fontSize = mkOption {
         type = types.ints.positive;
@@ -126,6 +141,10 @@ in
             assertion = cfg.niri.askKey != cfg.niri.revealKey;
             message = "Copai ask and reveal shortcuts must be different.";
           }
+          {
+            assertion = cfg.niri.toneKey == null || !(builtins.elem cfg.niri.toneKey [ cfg.niri.askKey cfg.niri.revealKey ]);
+            message = "Copai tone shortcut must differ from the ask and reveal shortcuts.";
+          }
         ];
         home.packages = [ launcher ];
         systemd.user.services.copai-shell = lib.mkIf (cfg.autostart && !cfg.niri.enable) {
@@ -170,6 +189,17 @@ in
                 "call"
                 "copai"
                 "reveal"
+              ];
+            };
+          } // lib.optionalAttrs (cfg.niri.toneKey != null) {
+            ${cfg.niri.toneKey} = {
+              repeat = false;
+              action.spawn = [
+                (lib.getExe launcher)
+                "ipc"
+                "call"
+                "copai"
+                "tone"
               ];
             };
           };
